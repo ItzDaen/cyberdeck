@@ -53,10 +53,10 @@
              after the fact. FULL and YIELD are one tap each and always say
              where they are; AUTO is the way back out of a manual choice
              and belongs next to it rather than two taps deep. -->
-        <button id="perf-quick-btn" class="header-mode-btn perf-quick" title="Free the GPU: stop the audio spectrum and swap animated wallpapers out">
+        <button id="perf-quick-btn" class="header-mode-btn perf-quick" title="Free the GPU: swap animated wallpapers out and hand everything to your game">
           <span id="perf-quick-label">[GPU FULL]</span>
         </button>
-        <button id="perf-quick-auto-btn" class="header-mode-btn perf-quick-auto" title="Hand everything back and run at full tilt: the spectrum returns and any wallpaper taken for the GPU is put back">[AUTO]</button>
+        <button id="perf-quick-auto-btn" class="header-mode-btn perf-quick-auto" title="Hand everything back and run at full tilt: any wallpaper taken for the GPU is put back">[AUTO]</button>
         <button id="fullscreen-btn" class="header-mode-btn" title="Fullscreen">[⛶ FULL]</button>
         <button id="panic-mute-btn" class="panic-mute-btn" title="Mute all the audio outputs">[MUTE ALL]</button>
       </div>
@@ -301,10 +301,11 @@
 
                  Two facts the card still has to state rather than hide: a
                  running Plasma wallpaper never re-reads its configuration,
-                 so the spectrum change lands on the next plasmashell
-                 restart (a wallpaper swap is immediate, that one is not);
-                 and FULL/YIELD here are the same choice as on the command
-                 line, not a preview. -->
+                 so position, size and visibility only land on the next
+                 plasmashell restart (a wallpaper swap is immediate, and the
+                 panel reads the yield signal once a second); and FULL/YIELD
+                 here are the same choice as on the command line, not a
+                 preview. -->
           <div class="deck-card">
             <div class="card-headline">
               <span>PERFORMANCE MODE</span>
@@ -326,10 +327,11 @@
             </div>
             <div style="margin-top:6px; font-size:0.68rem; font-family:var(--font-mono); color:var(--text-dim); line-height:1.5;">
               Nothing automatic throws this switch. YIELD is the one for when the
-              whole GPU is wanted &mdash; a game, a render: it stops the spectrum
-              and swaps an animated wallpaper out for the static one. FULL puts both
-              back. AUTO clears the manual marker, hands the wallpaper back, and
-              goes to full tilt.
+              whole GPU is wanted &mdash; a game, a render: it swaps an animated
+              wallpaper out for the static one and hands the GPU to your game
+              (the audio spectrum keeps running either way &mdash; it is 2.4% of
+              a core). FULL puts both back. AUTO clears the manual marker, hands
+              the wallpaper back, and goes to full tilt.
             </div>
             <div style="margin-top:8px; font-size:0.72rem; font-family:var(--font-mono); color:var(--text-secondary);">
               <span>SCREENS:</span>
@@ -337,8 +339,9 @@
             </div>
             <div id="perf-error" style="display:none; margin-top:8px; padding:8px 10px; font-size:0.7rem; font-family:var(--font-mono); color:#ffb4a2; background:rgba(255,80,60,0.10); border-left:2px solid #ff5040; line-height:1.45;"></div>
             <div style="margin-top:4px; font-size:0.72rem; font-family:var(--font-mono); color:var(--text-dim);">
-              The spectrum takes effect after the next plasmashell restart. A wallpaper
-              swap is immediate.
+              The yield state reaches the panel within a second. A wallpaper
+              swap is immediate. Position, size and visibility are wallpaper
+              configuration and need a plasmashell restart.
             </div>
           </div>
         </div>

@@ -28,7 +28,7 @@ QScrollBar:vertical {
 }
 
 QScrollBar::handle:vertical {
-    background: #6b7a6f;      /* il canale spento: è cromatura, non contenuto */
+    background: #6b7a6f;      /* the idle channel: it is chrome, not content */
     min-height: 28px;
     border-radius: 1px;
     margin: 2px 2px 2px 3px;

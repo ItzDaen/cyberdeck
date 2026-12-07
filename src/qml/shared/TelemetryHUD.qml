@@ -78,8 +78,9 @@ Item {
 
     // ── The yield signal ──────────────────────────────────────────────
     //
-    // ~/.cache/cyberdeck/yield, the file the contract publishes. The
-    // spectrum stops when it is there and starts when it goes.
+    // ~/.cache/cyberdeck/yield, the file the contract publishes. While it
+    // is there the HUD shows the yield state; the spectrum section keeps
+    // running either way -- see the comment at the spectrum section.
     //
     // Watched by a shell loop rather than read: on Qt 6 QML has no file
     // API to read with. Qt.labs.platform ships neither `File` nor
@@ -95,8 +96,12 @@ Item {
         id: yieldWatcher
         command: [
             "sh", "-c",
+            // The path goes in through an unquoted assignment, where sh
+            // tilde-expands it without word-splitting the result, and is
+            // then tested quoted: a path with spaces in it stays one word
+            // instead of becoming several arguments to `-f`.
             "prev=unk; n=0; while :; do " +
-            "  if [ -f " + yieldPath + " ]; then cur=1; else cur=0; fi; " +
+            "  p=" + yieldPath + "; if [ -f \"$p\" ]; then cur=1; else cur=0; fi; " +
             "  n=$((n+1)); " +
             "  if [ \"$cur\" != \"$prev\" ] || [ $((n % 5)) -eq 0 ]; then " +
             "    echo \"$cur\"; prev=$cur; " +

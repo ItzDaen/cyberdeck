@@ -7,11 +7,15 @@
 (function () {
   'use strict';
 
-  // Enforce HTTPS (Let's Encrypt) on network connections
+  // Enforce HTTPS on network connections.
+  // The target port is the one the reverse proxy listens on: it is
+  // `server.port` in config.yaml. It was a bare literal in the middle
+  // of the redirect; naming it at the point of use makes the link to
+  // the configuration visible instead of implicit.
+  const HTTPS_PORT = '8765';
   if (window.location.protocol === 'http:' &&
       !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
-    const targetPort = '8765';
-    window.location.href = `https://${window.location.hostname}:${targetPort}${window.location.pathname}${window.location.search}${window.location.hash}`;
+    window.location.href = `https://${window.location.hostname}:${HTTPS_PORT}${window.location.pathname}${window.location.search}${window.location.hash}`;
     return;
   }
 
@@ -1498,7 +1502,7 @@
     btn.addEventListener('click', () => {
       openConfirmModal(
         'Free the whole GPU?',
-        'The audio spectrum stops, and any animated wallpaper is swapped for the static one. It comes back when you set FULL or AUTO.',
+        'Any animated wallpaper is swapped for the static one and the whole GPU goes to your game. It comes back when you set FULL or AUTO. The audio spectrum keeps running either way — it is 2.4% of a core.',
         action
       );
     });

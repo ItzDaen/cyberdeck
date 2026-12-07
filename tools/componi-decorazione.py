@@ -112,13 +112,12 @@ def cuciture(imm: Image.Image) -> list[str]:
     out: list[str] = []
     for y in range(H):
         tratti: dict[tuple, int] = {}
-        inizio = 1                      # skip the border column
         prec = px[1, y]
         for x in range(2, W - 1):
             c = px[x, y]
             if c != prec:
                 tratti[prec] = tratti.get(prec, 0) + 1
-                inizio, prec = x, c
+                prec = c
         tratti[prec] = tratti.get(prec, 0) + 1
         for tinta, n in tratti.items():
             if n > 1:

@@ -44,8 +44,9 @@
 
 /* ═══════════════════════════════════════════════════════════════════════════
    TOKEN
-   Stessa palette di Theme.qml nel QML. Due implementazioni (QML e CSS) dello
-   stesso design system: se un giorno i due divergono, è un bug.
+   The same palette as Theme.qml in QML. Two implementations (QML and
+   CSS) of the same design system: if the two ever diverge one day,
+   it is a bug.
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
     /* Surfaces — warm black */
@@ -1278,15 +1279,15 @@ it ended up clipped by the border. */
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   SCRIVANIA: GRIGLIA VERA
-   Fino a qui il desktop era le stesse colonne del telefono, solo più
-   larghe: due riquadri asimmetrici affiancati e griglie auto-fit che
-   finivano a macchia di leopardo. Una scrivania vera assegna lo spazio
-   per importanza, non per ordine di arrivo: l'audio sta su tre colonne
-   uguali (fader, controllo, sessione/alimentazione) e le schede
-   hardware occupano tre colonne uguali sopra i 1500px, due tra 1024 e
-   1500. Sotto i 1024px (o in vista mobile) resta l'auto-fit a colonna
-   singola di prima: queste regole valgono solo in .view-desktop.
+   DESK: A REAL GRID
+   Until now the desktop was the phone's columns, just wider: two
+   asymmetric panels side by side and auto-fit grids that fell into
+   a patchwork. A real desk assigns space by importance, not by order
+   of arrival: audio lives on three equal columns (faders, control,
+   session/power) and the hardware cards take three equal columns
+   above 1500px, two between 1024 and 1500. Below 1024px (or in the
+   mobile view) the old single-column auto-fit stays: these rules
+   apply only inside .view-desktop.
    ═══════════════════════════════════════════════════════════════════════════ */
 @media (min-width: 1024px) {
     .view-desktop .audio-workspace {
@@ -1388,19 +1389,19 @@ clipped. */
 /* ═══════════════════════════════════════════════════════════════════════════
    TELEFONO
    ═══════════════════════════════════════════════════════════════════════════
-   Misurato con tools/misura-mobile.py su cinque dispositivi, non a occhio.
+   Measured with tools/misura-mobile.py on five devices, not by eye.
 
-   Il difetto era uno solo e ripetuto: `.header-status` ha
+   The defect was one, repeated: `.header-status` has
    `flex: 0 0 auto`, so it never shrinks. When the sum of the
    parts exceeds the viewport the row overflows to the right and the
-   panico — l'ultimo — esce del tutto. Misurato: la barra occupava
-   423px su un viewport di 375, 390, 412 e 360. Su tablet e desktop
-   era pulita, il che è il motivo per cui non si vedeva.
+   panic button — the last one — leaves entirely. Measured: the bar
+   occupied 423px on a 375, 390, 412 and 360 viewport. On tablet and
+   desktop it was clean, which is why it never showed.
 
-   Le regole `desktop-all-active` hanno specificità 0,3,0 e battevano
-   quelle dentro il media query (0,1,0): in modalità "tutto attivo" il
-   telefono restava a due colonne. Qui si ripetono con la stessa
-   specificità, o con una maggiore. */
+   The `desktop-all-active` rules have specificity 0,3,0 and beat the
+   ones inside the media query (0,1,0): in "everything active" mode
+   the phone stayed on two columns. Here they are repeated with the
+   same specificity, or more. */
 @media (max-width: 760px) {
 
 /* The title bar must not be able to push. `min-width: 0` is the line

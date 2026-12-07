@@ -22,19 +22,19 @@ QtObject {
     id: theme
 
     // ─────────────────────────────────────────────────────────────
-    // Superfici — nero caldo, mai blu-informatico
+    // Surfaces — warm black, never info-blue
     // ─────────────────────────────────────────────────────────────
-    readonly property color field:      "#0e0d0b"   // fondo dello schermo
-    readonly property color fieldLight: "#16140f"   // luce dall'alto, +2%
-    readonly property color surface:    "#1a1917"   // pannello
-    readonly property color surfaceHigh:"#22201d"   // pannello sollevato
-    readonly property color inset:      "#090908"   // incavo, traccia canale
+    readonly property color field:      "#0e0d0b"   // screen background
+    readonly property color fieldLight: "#16140f"   // light from above, +2%
+    readonly property color surface:    "#1a1917"   // panel
+    readonly property color surfaceHigh:"#22201d"   // raised panel
+    readonly property color inset:      "#090908"   // inset, channel lane
 
     // ─────────────────────────────────────────────────────────────
-    // Bordi — 1px, mai 2px. Le ombre non fanno struttura.
+    // Borders — 1px, never 2px. Shadows do not carry structure.
     // ─────────────────────────────────────────────────────────────
-    readonly property color rule:       "#2a2825"   // separatore strutturale
-    readonly property color ruleSoft:   "#1f1d1a"   // separatore interno
+    readonly property color rule:       "#2a2825"   // structural separator
+    readonly property color ruleSoft:   "#1f1d1a"   // internal separator
     readonly property color edge:       Qt.rgba(1, 1, 1, 0.08)
     readonly property color edgeStrong: Qt.rgba(1, 1, 1, 0.14)
 
@@ -53,7 +53,7 @@ QtObject {
     readonly property color accentDim:  "#8a5420"
     readonly property color accentWash: Qt.rgba(1.0, 0.616, 0.180, 0.14)
 
-    // Allarme: rosso mattone, non rosso neon.
+    // Alarm: brick red, not neon red.
     readonly property color alarm:      "#d8492f"
     readonly property color alarmDim:   "#7a2a1a"
 
@@ -63,7 +63,7 @@ QtObject {
     readonly property color idleDim:    "#3a423b"
 
     // ─────────────────────────────────────────────────────────────
-    // Tipografia
+    // Typography
     // Sans for labels, Mono ONLY for the numbers, tabular figures.
     // Monospace on a long string is noise, not information.
     // ─────────────────────────────────────────────────────────────
@@ -72,7 +72,7 @@ QtObject {
 
     readonly property var numFeatures: ({ "tnum": 1, "lnum": 1 })
 
-    // Scala: salto grosso tra etichette e titoli, mai tutto bold.
+    // Scale: big jumps between labels and titles, never everything bold.
     readonly property int fsMicro:  9
     readonly property int fsLabel: 10
     readonly property int fsValue: 13
@@ -80,16 +80,16 @@ QtObject {
     readonly property int fsHero:  34
 
     // ─────────────────────────────────────────────────────────────
-    // Misure
+    // Measures
     // ─────────────────────────────────────────────────────────────
     readonly property int gap:      8
     readonly property int gapWide: 14
     readonly property int pad:     16
-    readonly property int radius:   2   // quasi dritto, ma non spigoloso
+    readonly property int radius:   2   // almost square, but not sharp
     readonly property int hairline:  1
 
     // ─────────────────────────────────────────────────────────────
-    // Soglie dell'accento
+    // Accent thresholds
     //
     // Deliberately below 90%. Any normalisation (cava runs with
     // autosens) keeps the peak steady between 60% and 80% even with

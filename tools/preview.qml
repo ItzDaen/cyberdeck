@@ -37,8 +37,8 @@ Window {
         width: Math.min(parent.width - 48, 560)
     }
 
-    // HUD di prova: TelemetryHUD non è ancora ridisegnato, ma qui basta
-    // un segnaposto per verificare la posizione calcolata.
+    // Test HUD: TelemetryHUD has not been redesigned yet, but a
+    // placeholder is enough here to verify the computed position.
     Rectangle {
         visible: false
         x: win.width - 460 - 42

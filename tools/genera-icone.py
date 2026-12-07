@@ -143,7 +143,6 @@ _IMMAGINE = re.compile(
 def _rampa_immagine(dati: bytes) -> bytes | None:
     """Move a PNG onto the ramp, channel by channel."""
     try:
-        import base64
         import io
         from PIL import Image
         img = Image.open(io.BytesIO(dati)).convert("RGBA")

@@ -159,12 +159,12 @@ def main() -> int:
                   f"viewport {m.get('clientWidth')}px, "
                   f"height {m.get('scrollHeight')}px")
             if m.get("orizzontale"):
-                print(f"      ✗ OVERFLOWS horizontally")
+                print("      ✗ OVERFLOWS horizontally")
             for s in m.get("sborsi", []):
                 print(f"        outside: {s['sel']}  "
                       f"[{s['sinistra']}..{s['destra']}]")
             if not m.get("orizzontale") and not m.get("sborsi"):
-                print(f"      ✓ nothing outside the viewport")
+                print("      ✓ nothing outside the viewport")
             # The screenshot: "nothing outside the viewport" does not mean
             # "it is readable". A screen can fail to overflow and still
             # be illegible.

@@ -27,7 +27,7 @@ pragma ComponentBehavior: Bound
 // amber is information, not decoration.
 // ==============================================================================
 import QtQuick
-import com.github.luisbocanegra.audiovisualizer.process 1.0  // fornisce il tipo `Process`
+import com.github.luisbocanegra.audiovisualizer.process 1.0  // provides the `Process` type
 
 Item {
     id: root
@@ -168,7 +168,7 @@ Item {
 
                 for (var i = 0; i < root.barCount; i++) {
                     var v = parseInt(parts[i], 10) || 0;
-                    if (v <= 3) v = 0;              // gate: sotto il 3% è silenzio
+                    if (v <= 3) v = 0;              // gate: below 3% is silence
                     if (v > maxVal) maxVal = v;
                     newVals.push(v);
 

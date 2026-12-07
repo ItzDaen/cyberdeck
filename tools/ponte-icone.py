@@ -314,7 +314,7 @@ def colora(testo: str) -> str:
                    'fill:currentColor', testo)
     # apply the class to the first path so Plasma substitutes the colour
     if "<path" in testo and "ColorScheme-Text" not in testo:
-        testo = testo.replace("<path", f'<path class="ColorScheme-Text"', 1)
+        testo = testo.replace("<path", '<path class="ColorScheme-Text"', 1)
     return testo
 
 
@@ -324,7 +324,7 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="measure only")
     args = ap.parse_args()
 
-    print(f"  Meridiano — icon name bridge")
+    print("  Meridiano — icon name bridge")
     print(f"  {DIM}panel {PANNO}; ColorScheme-Text resolves to {PRIMO_PIANO} "
           f"in this scheme{OFF}")
     print()

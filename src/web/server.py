@@ -26,7 +26,6 @@ from audio import AudioManager
 from media import MediaManager
 from telemetry import TelemetryManager
 from system_control import SystemController
-from visualizer import SpectrumBroadcaster
 
 logging.basicConfig(
     level=logging.INFO,
@@ -100,6 +99,28 @@ def _parse_bool(value: Any) -> bool:
     return False
 
 
+def _parse_int(data: Dict[str, Any], key: str, default: int) -> int:
+    """An int from JSON, with a message instead of a bare traceback.
+
+    `int()` on a string or a float raises ValueError, and the message it
+    carries ("invalid literal for int() with base 10: 'loud'") names no
+    field. The caller turns exceptions into a 400, so a client that sent
+    a bad payload learns which field was bad and why.
+    """
+    try:
+        return int(data.get(key, default))
+    except (TypeError, ValueError):
+        raise ValueError(f"'{key}' must be an integer, got {data.get(key)!r}")
+
+
+def _parse_float(data: Dict[str, Any], key: str, default: float) -> float:
+    """A float from JSON, with the same treatment as _parse_int."""
+    try:
+        return float(data.get(key, default))
+    except (TypeError, ValueError):
+        raise ValueError(f"'{key}' must be a number, got {data.get(key)!r}")
+
+
 class CyberDeckServer:
     def __init__(self):
         self.token = get_or_create_auth_token()
@@ -109,7 +130,6 @@ class CyberDeckServer:
         self.media = MediaManager(self.config.get("macros", []))
         self.telemetry = TelemetryManager()
         self.system = SystemController(self.config.get("launchers", []))
-        self.spectrum = SpectrumBroadcaster()
         self.ws_clients: Set[WebSocketClient] = set()
         self.https_port = self.config.get("server", {}).get("port", 8765)
         self.backend_port = self.config.get("server", {}).get("backend_port", 8763)
@@ -204,7 +224,7 @@ class CyberDeckServer:
             success = await self.audio.set_source_mute(target, mute)
             return {"success": success}
         elif action_type == "source_volume_set":
-            vol = int(action_data.get("volume", 100))
+            vol = _parse_int(action_data, "volume", 100)
             success = await self.audio.set_source_volume(target, vol)
             return {"success": success}
 
@@ -217,7 +237,7 @@ class CyberDeckServer:
             success = await self.audio.set_sink_mute(target, mute)
             return {"success": success}
         elif action_type == "sink_volume_set":
-            vol = int(action_data.get("volume", 100))
+            vol = _parse_int(action_data, "volume", 100)
             success = await self.audio.set_sink_volume(target, vol)
             return {"success": success}
 
@@ -245,16 +265,16 @@ class CyberDeckServer:
         elif action_type == "media_seek":
             service = action_data.get("service", "")
             if "offset" in action_data:
-                offset = float(action_data.get("offset", 0.0))
+                offset = _parse_float(action_data, "offset", 0.0)
                 success = await self.media.seek_offset(service, offset)
             else:
-                pos = float(action_data.get("position", 0.0))
+                pos = _parse_float(action_data, "position", 0.0)
                 trackid = action_data.get("trackid")
                 success = await self.media.set_player_position(service, pos, trackid)
             return {"success": success}
         elif action_type == "media_volume":
             service = action_data.get("service", "")
-            vol = int(action_data.get("volume", 100))
+            vol = _parse_int(action_data, "volume", 100)
             success = await self.media.set_player_volume(service, vol)
             return {"success": success}
 
@@ -331,7 +351,15 @@ class CyberDeckServer:
                 return True
         cookie_header = headers.get("cookie", "")
         if cookie_header:
-            cookies = dict(c.strip().split("=", 1) for c in cookie_header.split(";") if "=" in c)
+            # Split on "=" first, then strip each half: a header formatted
+            # as `auth_token = xyz` (spaces are legal around the equals)
+            # used to build the key "auth_token " with a trailing space,
+            # which never matched the lookup below and silently failed.
+            cookies = {}
+            for c in cookie_header.split(";"):
+                if "=" in c:
+                    key, value = c.split("=", 1)
+                    cookies[key.strip()] = value.strip()
             if "auth_token" in cookies and verify_token(cookies["auth_token"], self.token):
                 return True
         return False
@@ -428,15 +456,6 @@ class CyberDeckServer:
                 send_response(200, "image/svg+xml", i_path.read_bytes())
             else:
                 send_response(404, "text/plain", b"icon.svg not found")
-            await writer.drain()
-            return
-
-        if req_path == "/sw.js":
-            sw_path = STATIC_DIR / "sw.js"
-            if sw_path.exists():
-                send_response(200, "application/javascript", sw_path.read_bytes())
-            else:
-                send_response(404, "text/plain", b"sw.js not found")
             await writer.drain()
             return
 
@@ -561,11 +580,7 @@ class CyberDeckServer:
                                 try:
                                     msg = json.loads(ws_event.data)
                                     msg_type = msg.get("type", "")
-                                    if msg_type == "spectrum_subscribe":
-                                        await self.spectrum.add_subscriber(client)
-                                    elif msg_type == "spectrum_unsubscribe":
-                                        await self.spectrum.remove_subscriber(client)
-                                    elif msg_type == "ping":
+                                    if msg_type == "ping":
                                         await client.send_json({"type": "pong"})
                                     elif msg_type == "action":
                                         action_payload = msg.get("data", msg)
@@ -588,7 +603,6 @@ class CyberDeckServer:
                 except Exception as e:
                     logger.debug(f"WS connection closed: {e}")
                 finally:
-                    await self.spectrum.remove_subscriber(client)
                     self.ws_clients.discard(client)
                     # The close handshake, not a bare TCP close: this is what
                     # WebSocketClient.close() exists for, and nothing called
@@ -685,20 +699,26 @@ class CyberDeckServer:
         except (NotImplementedError, RuntimeError, OSError) as e:
             logger.debug(f"SIGHUP reload not wired: {e}")
         print("=" * 64, flush=True)
-        print("  CYBERDECK DASHBOARD v1.0 - VALIDATED HTTPS ACTIVE", flush=True)
+        print("  CYBERDECK DASHBOARD v1.0", flush=True)
         print("=" * 64, flush=True)
         print("  Author       : Daen", flush=True)
         print("  Version      : 1.0", flush=True)
         print("  Auth Token   : <redacted - see ~/.config/cyberdeck/auth.token>", flush=True)
+        # This process speaks plain HTTP, on loopback only. TLS, when there
+        # is any, is terminated by whatever sits in front of it -- the
+        # banner used to claim a validated certificate unconditionally,
+        # which was a claim about a proxy that may not be installed at all.
+        print(f"  Backend      : http://{backend_host}:{self.backend_port} (plain HTTP, loopback only)",
+              flush=True)
         if magic_dns:
             print(f"  Public URL   : https://{magic_dns}:{self.https_port}/ (token required)", flush=True)
-            print(f"  Caddy Proxy  : https://{magic_dns}:{self.https_port} -> http://127.0.0.1:{self.backend_port}", flush=True)
+            print("  TLS          : this process serves plain HTTP; any certificate is terminated upstream",
+                  flush=True)
         else:
             print("  Public URL   : not set (server.public_host in config.yaml)", flush=True)
-            print(f"  Local URL    : http://127.0.0.1:{self.backend_port}/?token=<token>", flush=True)
+            print(f"  Local URL    : http://{backend_host}:{self.backend_port}/?token=<token>", flush=True)
         if self.tailscale_ip and self.tailscale_ip != "127.0.0.1":
             print(f"  Tailscale IP : {self.tailscale_ip}", flush=True)
-        print("  TLS Status   : Validated Certificate (Let's Encrypt YE2)", flush=True)
         print("=" * 64, flush=True)
 
         try:
@@ -709,19 +729,15 @@ class CyberDeckServer:
     async def shutdown(self):
         """Unhook everything run() hooked up.
 
-        Previously nothing called `SpectrumBroadcaster.cleanup()` or
+        Previously nothing called
         `AudioManager.unregister_listener()` -- grep found only the
-        definitions -- so a SIGTERM left the cava child running. The
+        definition -- so a SIGTERM left the cava child running. The
         `finally` above is what calls this on every exit path.
         """
         try:
             self.audio.unregister_listener(self.broadcast_state)
         except Exception:
             pass
-        try:
-            await self.spectrum.cleanup()
-        except Exception as e:
-            logger.debug(f"spectrum cleanup: {e}")
 
 if __name__ == "__main__":
     server = CyberDeckServer()

@@ -25,6 +25,7 @@ import collections
 import pathlib
 import re
 import sys
+import tempfile
 
 PLASMA = pathlib.Path("/usr/lib/qt6/qml/org/kde/plasma")
 # The desktop's own QML lives here, not in the module tree: the folder
@@ -115,8 +116,15 @@ def fornito(svg: str) -> tuple[set[str], set[str]]:
 
 
 def main() -> int:
-    radice = pathlib.Path(sys.argv[1] if len(sys.argv) > 1
-                          else "/tmp/shell-test")
+    if len(sys.argv) > 1:
+        radice = pathlib.Path(sys.argv[1])
+    else:
+        # A unique, private directory instead of the shared fixed
+        # /tmp/shell-test: a fixed name can hold stale files from an
+        # earlier run, or files planted by another user, and both make
+        # the check lie.
+        radice = pathlib.Path(tempfile.mkdtemp(prefix="shell-test-"))
+        print(f"  (no directory given: checking an empty one, {radice})")
     rich = richieste()
     problemi = 0
 

@@ -209,7 +209,7 @@ def main() -> int:
                     help=f"above this an icon is left alone, default {SOGLIA}")
     args = ap.parse_args()
 
-    print(f"  Meridiano — icon variant selection")
+    print("  Meridiano — icon variant selection")
     print(f"  {DIM}panel {PANNO}, leave alone above L={args.soglia:.0f}, "
           f"take the best if it wins by {MARGINE:.0f}{OFF}")
     print()

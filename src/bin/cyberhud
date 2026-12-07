@@ -427,7 +427,7 @@ def resolve_targets(wanted: list[str] | None) -> list[str]:
         if idx < 0 or idx >= len(by_index):
             fail(
                 f"screen {idx} does not exist. "
-                f"Collegati: {', '.join(f'{i} ({s})' for i, s in enumerate(by_index)) or 'nessuno'}."
+                f"Available: {', '.join(f'{i} ({s})' for i, s in enumerate(by_index)) or 'none'}."
             )
         res = by_index[idx]
         if res not in mapping:
@@ -445,7 +445,7 @@ def write_all(keys: dict[str, str], targets: list[str]) -> None:
         create_section(cid)
         set_keys(WALLPAPER_GROUP_RE, keys, {cid})
 
-    ok(f"aggiornati {len(targets)} scherm{'o' if len(targets) == 1 else 'i'}")
+    ok(f"updated {len(targets)} screen{'s' if len(targets) != 1 else ''}")
 
 
 # ── Yielding ────────────────────────────────────────────────────────────────
@@ -634,13 +634,13 @@ def cmd_performance(args) -> None:
             print(f"  screen (containment {cid}): {wp or 'none'}{mark}")
         animando, motivi = animated_elsewhere()
         print(f"  animated wallpapers: {', '.join(animated_wallpapers()) or 'none listed'}")
-        print(f"  on another screen   : "
+        print("  on another screen   : "
               + (c(', '.join(motivi), YELLOW) if motivi
                  else c('nothing', GREEN))
               + (c("  (reported, not acted on: the detector does not "
                     "change this)", DIM) if motivi else ""))
         presi = gpu_free_screens()
-        print(f"  GPU free, screens   : "
+        print("  GPU free, screens   : "
               + (c(", ".join(presi), YELLOW) if presi
                  else c("none", GREEN))
               + (c("  (animated wallpapers swapped out; back when the mode goes off)", DIM)
@@ -660,7 +660,7 @@ def cmd_performance(args) -> None:
             ok("performance mode ON: the GPU goes to the game, both screens")
         else:
             info("performance mode already ON")
-        avvisa_se_non_preso()
+        avvisa_stato_yield()
     elif azione in ("off", "disable", "0"):
         changed_perf = set_performance(False, manual=True, quiet=True)
         changed_gpu = set_gpu_free(False, quiet=args.quiet)
@@ -668,7 +668,7 @@ def cmd_performance(args) -> None:
             ok("performance mode OFF: the animated wallpapers come back")
         else:
             info("performance mode already OFF")
-        avvisa_se_non_preso()
+        avvisa_stato_yield()
     elif azione in ("toggle",):
         stato = not YIELD_FILE.exists()
         changed_perf = set_performance(stato, manual=True, quiet=True)
@@ -677,7 +677,7 @@ def cmd_performance(args) -> None:
             ok("performance mode " + ("ON" if YIELD_FILE.exists() else "OFF"))
         else:
             info("performance mode unchanged")
-        avvisa_se_non_preso()
+        avvisa_stato_yield()
     elif azione in ("auto", "automatic", "detect"):
         # The way back. Without it the manual override is a one-way door:
         # the marker stops the automatic pass for good, and the only way
@@ -702,7 +702,7 @@ def cmd_performance(args) -> None:
         _animando, motivi = animated_elsewhere()
         for r in motivi:
             print(c(f"  animating on a screen that is not ours: {r}", DIM))
-        avvisa_se_non_preso()
+        avvisa_stato_yield()
     else:
         fail(f"unknown '{azione}'. Use: on, off, toggle, auto, status, --auto")
 
@@ -738,43 +738,38 @@ def reload_wallpaper() -> bool:
     return "Error" not in (r.stdout or "") and "Error" not in (r.stderr or "")
 
 
-def avvisa_se_non_preso() -> None:
-    """Says plainly that the wallpaper has not been told yet.
+def avvisa_stato_yield() -> None:
+    """Says what the yield state means, after a performance command.
 
-    The return value of reload_wallpaper() cannot be trusted for this:
-    the script runs clean and reports both desktops, and the wallpaper
-    still does not react. So the warning is not conditional on it. It
-    is printed once, after the command that needs it, because a
-    wallpaper that has not reloaded is the difference between one HUD
-    and two.
-
-    Which way it is going has to be named. "The spectrum stops" was wrong
-    the moment this function was called for FULL: the spectrum was
-    starting, the file said so, and the sentence said the opposite. A
-    reader who believed the word rather than the state would have known
-    less than the command had just told them.
+    Two things the command line itself does not say. The panel reads the
+    signal file once a second, so the state it shows lands within a
+    second -- not at some later restart. And the spectrum keeps running
+    either way: it is a section of the telemetry panel, it measures about
+    2.4% of a core, against the 3-19% of the GPU that the animated
+    wallpaper it was supposedly standing aside for costs. Yielding does
+    not stop it, so there is nothing to announce -- and the sentence that
+    used to live here, "the spectrum stops", was a lie with good grammar.
     """
-    #
-    # This used to announce that the spectrum stops or starts again on the
-    # next restart. Both halves were wrong and had been for a while.
-    #
-    # The spectrum is a section of the telemetry panel, and it always runs:
-    # the analyser measures about 2.4% of a core, and the animated
-    # wallpaper it was supposedly standing aside for measures 3-19% of the
-    # GPU. Yielding does not stop it, so there is nothing to announce.
-    #
-    # And there is no waiting on a restart either. The panel watches the file
-    # itself, once a second, and the wallpaper swap is immediate -- the
-    # video's descriptors go from 2 to 0 on the command, not on a restart.
-    #
-    # What is left to say is the one thing that is genuinely true and was
-    # never mentioned: the panel does not move. Which HUD owns which screen
-    # is written by Plasma into the appletsrc, and the panel keeps its place.
     direzione = "on" if YIELD_FILE.exists() else "off"
-    print(c(f"  the panel reads this within a second; the spectrum keeps running "
-            f"either way (2.4% of a core against the wallpaper's 3-19% of the GPU)",
+    print(c("  the panel reads this within a second; the spectrum keeps running "
+            "either way (2.4% of a core against the wallpaper's 3-19% of the GPU)",
             DIM))
     print(c(f"  performance mode is {direzione}", DIM))
+
+
+def avvisa_geometria() -> None:
+    """Says plainly that the wallpaper has not been told yet.
+
+    Which HUD owns which screen, and how visible it is, is written into
+    the appletsrc, and a running Plasma wallpaper does not re-read its
+    configuration. Measured: the Plasma script API runs clean and reports
+    both desktops as reloaded, and the screen does not change -- so the
+    warning is not conditional on the reload attempt, because the attempt
+    cannot be trusted. Position, size and visibility reach the screen
+    when plasmashell restarts.
+    """
+    print(c("  the wallpaper re-reads its configuration only at start-up: "
+            "restart plasmashell for the change to reach the screen", DIM))
 
 
 # ── Giving the whole GPU back ────────────────────────────────────────────────
@@ -1185,7 +1180,7 @@ def cmd_place(args) -> None:
         else:
             fail(f"no {plugin} widget on any screen")
             return
-        print(c(f"  (nessuno schermo indicato: uso {res}, contenment {cid})", DIM))
+        print(c(f"  (no screen given: using {res}, containment {cid})", DIM))
 
     applet = applet_for_plugin(cid, plugin)
     if not applet:
@@ -1242,18 +1237,18 @@ def cmd_move(args) -> None:
         label = raw[0]
     elif not raw:
         keys = {"HudPosition": "top-right"}
-        label = "top-right (predefinito)"
+        label = "top-right (default)"
     else:
         fail(
             f"cannot interpret {' '.join(raw)}.\n"
-            f"  un preset: {', '.join(POSITIONS)}\n"
+            f"  a preset: {', '.join(POSITIONS)}\n"
             f"  or two numbers: cyberhud move 1200 40"
         )
 
     write_all(keys, resolve_targets(args.screen))
     reload_wallpaper()
     ok(f"position set: {label}")
-    avvisa_se_non_preso()
+    avvisa_geometria()
 
 
 def cmd_size(args) -> None:
@@ -1274,7 +1269,7 @@ def cmd_size(args) -> None:
     reload_wallpaper()
     desc = f"{keys['HudWidth']}x{keys.get('HudHeight', 'auto')} px"
     ok(f"size set: {desc}")
-    avvisa_se_non_preso()
+    avvisa_geometria()
 
 
 def cmd_toggle(args) -> None:
@@ -1287,14 +1282,14 @@ def cmd_toggle(args) -> None:
     write_all({"ShowHud": "true" if show else "false"}, targets)
     reload_wallpaper()
     ok("HUD enabled" if show else "HUD disabled")
-    avvisa_se_non_preso()
+    avvisa_geometria()
 
 
 def cmd_reset(args) -> None:
     write_all(dict(DEFAULTS), resolve_targets(args.screen))
     reload_wallpaper()
     ok("configuration restored")
-    avvisa_se_non_preso()
+    avvisa_geometria()
 
 
 def cmd_status(args) -> None:
@@ -1324,11 +1319,11 @@ def cmd_status(args) -> None:
         print(f"    size       {cfg.get('HudWidth', '?')} x {cfg.get('HudHeight', '?')} px")
 
     print()
-    cache = Path.home() / ".cache"
-    stale = [f for f in ("cyberhud_perf_mode", "cyberhud_perf_manual") if (cache / f).exists()]
-    if stale:
-        print(c("  Note", DIM) + ": files from the removed Performance Mode are "
-              f"still there ({', '.join(stale)}). You can delete them safely.")
+    yielding = YIELD_FILE.exists()
+    line = c("yielding", YELLOW) if yielding else c("full", GREEN)
+    if YIELD_MANUAL.exists():
+        line += c(" (manual choice)", DIM)
+    print(f"    performance  {line}")
 
 
 # ── Parser ──────────────────────────────────────────────────────────────────
@@ -1347,7 +1342,7 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("-s", "--screen", action="append", type=int, default=None,
                         metavar="N",
                         help="monitor index (0 = first). Repeatable. "
-                             "Di default: tutti.")
+                             "Default: all screens.")
 
     sp = sub.add_parser("status", help="show the current state")
     sp.set_defaults(func=cmd_status)
@@ -1409,8 +1404,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser(
         "performance",
-        help="stop the audio spectrum and leave the GPU to another "
-             "animated wallpaper",
+        help="hand the whole GPU to a game or a render: animated "
+             "wallpapers are swapped out until the mode is off",
     )
     sp.add_argument("args", nargs="*", metavar="on|off|toggle|status",
                     help="on, off, toggle, or status. Anything else "
@@ -1448,7 +1443,7 @@ def main() -> None:
         print()
         sys.exit(130)
     except subprocess.TimeoutExpired:
-        fail("un comando è scaduto")
+        fail("a command timed out")
 
 
 if __name__ == "__main__":

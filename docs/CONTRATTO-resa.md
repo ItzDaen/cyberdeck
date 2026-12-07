@@ -1,10 +1,13 @@
 # The yield contract
 
-The performance mode stops this project's audio spectrum, and when a person
-asks for it, also takes an animated wallpaper off the screen. This document
-is for anyone writing a wallpaper that wants to take part, and for anyone
-who is surprised that a second monitor with a video on it no longer turns
-the desktop off by itself.
+The performance mode hands the whole GPU to a game or a render: it takes an
+animated wallpaper off the screen and publishes a signal that this project's
+telemetry panel reads within a second. The audio spectrum never stops — it
+measures 2.4% of a core, against the 3-19% of the GPU that the animated
+wallpaper costs, and it is not what yielding is for. This document is for
+anyone writing a wallpaper that wants to take part, and for anyone who is
+surprised that a second monitor with a video on it no longer turns the
+desktop off by itself.
 
 **Nothing automatic throws this switch.** The detector reads the list and
 *reports*; it does not write. YIELD is the user's, for a game or a render.
@@ -55,7 +58,7 @@ To be acted on, add your plugin id to:
 one per line, `#` for comments. That file is seeded once from the
 repository and then never overwritten: it is your statement about your own
 desktop. Without it the performance mode cannot know you are there, and
-YIELD would stop our spectrum without noticing that your wallpaper needs
+YIELD would take the GPU without noticing that your wallpaper needs
 putting back.
 
 ## The detector reports; the manual mode acts
@@ -79,10 +82,12 @@ wallpaper except the manual mode below.
 
 **The manual performance mode does take the GPU back.** Set it by hand and
 you have said *I need the whole GPU now* — a game, or a render. At that point
-an animated wallpaper is the largest thing competing for the GPU, and
-stopping an audio spectrum is not what was asked for. So the manual mode:
+an animated wallpaper is the largest thing competing for the GPU. The
+spectrum is not: it is a section of the telemetry panel, 2.4% of a core,
+and nothing about yielding stops it. So the manual mode:
 
-1. raises the signal, stopping our spectrum;
+1. raises the signal, which the telemetry panel reads once a second and
+   shows as the yield state;
 2. records which plugin was on each screen, in
    `~/.cache/cyberdeck/gpu-free-wallpapers.json`;
 3. points those screens at `cyberdeck.instrument.field`, which draws nothing
@@ -96,15 +101,17 @@ the plugin id is stored, never a second copy of the settings.
 
 Two consequences worth stating plainly:
 
-- **A wallpaper swap is immediate; the spectrum is not.** The swap goes
-  through plasmashell and the plugin is recreated, so it lands at once. The
-  signal is a file the wallpaper only reads at start-up, so stopping the
-  spectrum still waits for a plasmashell restart. Both facts are on the card
+- **A wallpaper swap is immediate; the panel notices within a second.** The
+  swap goes through plasmashell and the plugin is recreated, so it lands at
+  once, and the telemetry panel polls the signal file once a second, so the
+  state it shows lands within a second of the command. What does wait for a
+  plasmashell restart is the wallpaper plugin's own configuration keys —
+  which screen, how large, visible or not. All three facts are on the card
   that shows the state.
 - **`cyberhud performance auto` restores your wallpaper and goes to full
   tilt.** It clears the manual marker, hands back what was taken, and stops
-  the spectrum from being held. It is not "hand the decision to the detector"
-  any more, because there is nothing left to hand it to.
+  the wallpaper from being held out. It is not "hand the decision to the
+  detector" any more, because there is nothing left to hand it to.
 
 ## What this project cannot do, measured
 

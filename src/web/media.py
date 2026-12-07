@@ -188,7 +188,7 @@ class MediaManager:
                         "service": srv,
                         "identity": identity,
                         "status": status,
-                        "title": title or "Nessuna traccia",
+                        "title": title or "Unknown track",
                         "artist": artist or identity,
                         "art_url": art_url,
                         "position": round(pos_sec, 1),
@@ -211,8 +211,15 @@ class MediaManager:
         if not service or not service.startswith("org.mpris.MediaPlayer2."):
             raise ValueError("Invalid MPRIS service name")
 
+        # One scale, both paths: 0-150 per cent, exactly as audio.py
+        # clamps sink volumes and as the deck's slider works. This used to
+        # clamp the MPRIS half to 1.0 while the PipeWire half happily went
+        # to 1.5, so the two halves of the same call disagreed by design.
+        # The spec describes MPRIS Volume as 0.0-1.0; players that cannot
+        # go above unity simply clamp this themselves -- the PipeWire
+        # setting below is the one that actually boosts.
         volume_percent = max(0, min(150, int(volume_percent)))
-        vol_float = max(0.0, min(1.0, float(volume_percent) / 100.0))
+        vol_float = float(volume_percent) / 100.0
 
         success = False
 

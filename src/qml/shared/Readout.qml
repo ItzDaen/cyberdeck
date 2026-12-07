@@ -22,8 +22,8 @@ Item {
     property string label: ""
     property string value: "0"
     property string unit: "%"
-    property string sub: ""          // condizione secondaria (temperatura, carico)
-    property real load: 0            // 0..100, comanda il colore e la barra
+    property string sub: ""          // secondary condition (temperature, load)
+    property real load: 0            // 0..100, drives the colour and the bar
     property bool showBar: true
 
     implicitWidth: 96
